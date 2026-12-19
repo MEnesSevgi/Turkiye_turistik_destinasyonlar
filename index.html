@@ -1,266 +1,79 @@
 <!DOCTYPE html>
-<html lang="en" >
-<head>
-  <meta charset="UTF-8">
-  <title>Türkiye Turistik Destinasyonlar2.0</title>
-  
-
-</head>
-<body>
-<!-- partial:index.partial.html -->
-<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <title>Marmara Bölgesi Turistik Yerler Haritası</title>
+  <title>Türkiye Turistik Destinasyonlar</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <style>
-    html, body {
-      height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; overflow: hidden;
-    }
-    #map {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0; right: 0;
-      z-index: 1;
-      transition: top 0.3s ease, bottom 0.3s ease;
-    }
+    html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; overflow: hidden; }
+    #map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 1; transition: top 0.3s ease, bottom 0.3s ease; }
     #filter-panel, #location-panel {
-      position: absolute;
-      left: 0; right: 0;
-      background: white;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-      padding: 15px;
-      box-sizing: border-box;
-      z-index: 1100;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 15px;
-      transform: translateY(-100%);
-      transition: transform 0.3s ease;
+      position: absolute; left: 0; right: 0; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      padding: 15px; box-sizing: border-box; z-index: 1100; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 15px; transform: translateY(-100%); transition: transform 0.3s ease;
     }
-    #filter-panel {
-      top: 0;
-      height: 140px;
-      overflow-y: auto;
-      justify-content: flex-start;
-    }
-    #filter-panel.open {
-      transform: translateY(0);
-    }
-    #location-panel {
-      bottom: 0;
-      height: 320px;
-      flex-direction: column;
-      overflow-y: auto;
-      transform: translateY(100%);
-      transition: transform 0.3s ease;
-      position: absolute;
-    }
-    #location-panel.open {
-      transform: translateY(0);
-    }
-    #places-list {
-      flex: 1;
-      overflow-y: auto;
-      width: 100%;
-      border-top: 1px solid #ddd;
-      padding-top: 8px;
-      font-size: 13px;
-      margin-top: 0;
-      max-height: 320px;
-    }
-    .place-item {
-      border-bottom: 1px solid #eee;
-      padding: 4px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 40px;
-    }
-    .place-name {
-      font-weight: 600;
-      flex: 1;
-      margin-right: 8px;
-      font-size: 13px;
-      white-space: normal;
-      line-height: 1.2;
-    }
-    .distance {
-      font-size: 11px;
-      color: #666;
-      margin-right: 8px;
-      white-space: nowrap;
-      min-width: 60px;
-      text-align: right;
-    }
+    #filter-panel { top: 0; height: 140px; overflow-y: auto; justify-content: flex-start; }
+    #filter-panel.open { transform: translateY(0); }
+    #location-panel { bottom: 0; height: 320px; flex-direction: column; overflow-y: auto; transform: translateY(100%); }
+    #location-panel.open { transform: translateY(0); }
+    #places-list { flex: 1; overflow-y: auto; width: 100%; border-top: 1px solid #ddd; padding-top: 8px; font-size: 13px; max-height: 320px; }
+    .place-item { border-bottom: 1px solid #eee; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+    .place-name { font-weight: 600; flex: 1; margin-right: 8px; font-size: 13px; white-space: normal; line-height: 1.2; }
+    .distance { font-size: 11px; color: #666; margin-right: 8px; white-space: nowrap; min-width: 60px; text-align: right; }
     .route-button, .google-maps-button {
-      background-color: #007bff;
-      border: none;
-      color: white;
-      padding: 4px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 12px;
-      margin-left: 5px;
-      white-space: nowrap;
-      min-width: 70px;
+      background-color: #007bff; border: none; color: white; padding: 4px 8px; border-radius: 4px;
+      cursor: pointer; font-size: 12px; margin-left: 5px; white-space: nowrap; min-width: 70px;
     }
-    .route-button:hover {
-      background-color: #0056b3;
-    }
-    .google-maps-button {
-      background-color: #4285F4;
-    }
-    .google-maps-button:hover {
-      background-color: #3367D6;
-    }
+    .route-button:hover { background-color: #0056b3; }
+    .google-maps-button { background-color: #4285F4; }
+    .google-maps-button:hover { background-color: #3367D6; }
     #route-panel {
-      position: relative;
-      width: 100%;
-      max-height: 40%;
-      background: white;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-      overflow-y: auto;
-      z-index: 1200;
-      padding: 10px;
-      font-size: 14px;
-      border-radius: 6px;
-      display: none;
-      margin-bottom: 10px;
+      position: relative; width: 100%; max-height: 40%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      overflow-y: auto; z-index: 1200; padding: 10px; font-size: 14px; border-radius: 6px; display: none; margin-bottom: 10px;
     }
-    #route-panel.open {
-      display: block;
-    }
-    #route-panel h3 {
-      margin-top: 0;
-    }
+    #route-panel.open { display: block; }
+    #route-panel h3 { margin-top: 0; }
     #hamburger-left, #hamburger-right {
-      position: fixed;
-      top: 30%;
-      transform: translateY(-50%);
-      z-index: 1300;
-      font-size: 32px;
-      cursor: pointer;
-      background: white;
-      border-radius: 4px;
-      width: 40px;
-      height: 40px;
-      line-height: 40px;
-      text-align: center;
-      box-shadow: 0 0 5px rgba(0,0,0,0.3);
-      user-select: none;
+      position: fixed; top: 30%; transform: translateY(-50%); z-index: 1300; font-size: 32px; cursor: pointer;
+      background: white; border-radius: 4px; width: 40px; height: 40px; line-height: 40px; text-align: center;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3); user-select: none;
     }
-    #hamburger-left {
-      left: 10px;
-    }
-    #hamburger-right {
-      right: 20px;
-    }
-    #filter-panel label, #filter-panel select, #filter-panel button {
-      font-size: 14px;
-    }
-    #filter-panel label {
-      font-weight: bold;
-      min-width: 70px;
-    }
-    #filter-panel select, #filter-panel button {
-      padding: 6px 10px;
-      border-radius: 4px;
-      border: 1px solid #ccc;
-      min-width: 150px;
-    }
-    #filter-panel button {
-      background-color: #007bff;
-      color: white;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-      min-width: 160px;
-    }
-    #filter-panel button:hover {
-      background-color: #0056b3;
-    }
+    #hamburger-left { left: 10px; }
+    #hamburger-right { right: 20px; }
+    #filter-panel label, #filter-panel select, #filter-panel button { font-size: 14px; }
+    #filter-panel label { font-weight: bold; min-width: 70px; }
+    #filter-panel select, #filter-panel button { padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc; min-width: 150px; }
+    #filter-panel button { background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; min-width: 160px; }
+    #filter-panel button:hover { background-color: #0056b3; }
     #location-panel button {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: none;
-      background-color: #007bff;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 5px;
-      font-size: 13px;
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: none; background-color: #007bff; color: white;
+      font-weight: bold; cursor: pointer; margin-bottom: 5px; font-size: 13px;
     }
-    #location-panel button:hover {
-      background-color: #0056b3;
-    }
+    #location-panel button:hover { background-color: #0056b3; }
     #info-icon {
-      position: fixed;
-      bottom: 350px;
-      right: 20px;
-      background-color: rgba(255, 255, 255, 0.9);
-      border: 1px solid #ccc;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 1400;
-      font-weight: bold;
-      font-size: 24px;
-      user-select: none;
+      position: fixed; bottom: 350px; right: 20px; background-color: rgba(255,255,255,0.9); border: 1px solid #ccc;
+      border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 1400; font-weight: bold; font-size: 24px; user-select: none;
     }
-    #info-icon:hover {
-      background-color: rgba(255, 255, 255, 1);
-    }
-    /* Tooltip yazı stili */
+    #info-icon:hover { background-color: #fff; }
     .location-label {
-      font-size: 10px !important;
-      font-weight: normal !important;
-      color: #333 !important;
-      background: rgba(255, 255, 255, 0.8) !important;
-      padding: 1px 3px !important;
-      border-radius: 3px !important;
-      pointer-events: none !important;
-      white-space: nowrap !important;
+      font-size: 10px !important; font-weight: normal !important; color: #333 !important;
+      background: rgba(255,255,255,0.8) !important; padding: 1px 3px !important; border-radius: 3px !important;
+      pointer-events: none !important; white-space: nowrap !important;
     }
-    /* Marker cluster renkli ikonlar için */
-    .marker-cluster-PARK {
-      background-color: rgba(0, 128, 0, 0.6) !important;
-    }
-    .marker-cluster-PARK div {
-      background-color: rgba(0, 128, 0, 0.8) !important;
-    }
-    .marker-cluster-BEACH {
-      background-color: rgba(0, 0, 255, 0.6) !important;
-    }
-    .marker-cluster-BEACH div {
-      background-color: rgba(0, 0, 255, 0.8) !important;
-    }
-    .marker-cluster-SITE {
-      background-color: rgba(255, 0, 0, 0.6) !important;
-    }
-    .marker-cluster-SITE div {
-      background-color: rgba(255, 0, 0, 0.8) !important;
-    }
-    .marker-cluster-HOTEL {
-      background-color: rgba(255, 255, 0, 0.6) !important;
-      color: black !important;
-    }
-    .marker-cluster-HOTEL div {
-      background-color: rgba(255, 255, 0, 0.8) !important;
-      color: black !important;
-    }
+    .marker-cluster-PARK { background-color: rgba(0,128,0,0.6) !important; }
+    .marker-cluster-PARK div { background-color: rgba(0,128,0,0.8) !important; }
+    .marker-cluster-BEACH { background-color: rgba(0,0,255,0.6) !important; }
+    .marker-cluster-BEACH div { background-color: rgba(0,0,255,0.8) !important; }
+    .marker-cluster-SITE { background-color: rgba(255,0,0,0.6) !important; }
+    .marker-cluster-SITE div { background-color: rgba(255,0,0,0.8) !important; }
+    .marker-cluster-HOTEL { background-color: rgba(255,255,0,0.6) !important; color: black !important; }
+    .marker-cluster-HOTEL div { background-color: rgba(255,255,0,0.8) !important; color: black !important; }
+    .custom-div-icon { background: transparent; border: none; }
   </style>
 </head>
 <body>
@@ -272,83 +85,87 @@
     <label for="city-filter">İl Seç:</label>
     <select id="city-filter" aria-controls="map">
       <option value="ALL">Tüm İller</option>
-     <option value="ADANA">ADANA</option>
-<option value="ADIYAMAN">ADIYAMAN</option>
-<option value="AFYONKARAHİSAR">AFYONKARAHİSAR</option>
-<option value="AKSARAY">AKSARAY</option>
-<option value="AMASYA">AMASYA</option>
-<option value="ANKARA">ANKARA</option>
-<option value="ANTALYA">ANTALYA</option>
-<option value="ARDAHAN">ARDAHAN</option>
-<option value="ARTVİN">ARTVİN</option>
-<option value="AYDIN">AYDIN</option>
-<option value="BALIKESİR">BALIKESİR</option>
-<option value="BARTIN">BARTIN</option>
-<option value="BATMAN">BATMAN</option>
-<option value="BİLECİK">BİLECİK</option>
-<option value="BİNGÖL">BİNGÖL</option>
-<option value="BİTLİS">BİTLİS</option>
-<option value="BOLU">BOLU</option>
-<option value="BURDUR">BURDUR</option>
-<option value="BURSA">BURSA</option>
-<option value="ÇANAKKALE">ÇANAKKALE</option>
-<option value="ÇANKIRI">ÇANKIRI</option>
-<option value="ÇORUM">ÇORUM</option>
-<option value="DENİZLİ">DENİZLİ</option>
-<option value="DİYARBAKIR">DİYARBAKIR</option>
-<option value="DÜZCE">DÜZCE</option>
-<option value="EDİRNE">EDİRNE</option>
-<option value="ELAZIĞ">ELAZIĞ</option>
-<option value="ERZİNCAN">ERZİNCAN</option>
-<option value="ERZURUM">ERZURUM</option>
-<option value="ESKİŞEHİR">ESKİŞEHİR</option>
-<option value="GAZİANTEP">GAZİANTEP</option>
-<option value="GİRESUN">GİRESUN</option>
-<option value="HAKKARİ">HAKKARİ</option>
-<option value="HATAY">HATAY</option>
-<option value="IĞDIR">IĞDIR</option>
-<option value="ISPARTA">ISPARTA</option>
-<option value="İSTANBUL">İSTANBUL</option>
-<option value="İZMİR">İZMİR</option>
-<option value="KARABÜK">KARABÜK</option>
-<option value="KARAMAN">KARAMAN</option>
-<option value="KARS">KARS</option>
-<option value="KASTAMONU">KASTAMONU</option>
-<option value="KAHRAMANMARAŞ">KAHRAMANMARAŞ</option>
-<option value="KAYSERİ">KAYSERİ</option>
-<option value="KİLİS">KİLİS</option>
-<option value="KIRIKKALE">KIRIKKALE</option>
-<option value="KIRKLARELİ">KIRKLARELİ</option>
-<option value="KIRŞEHİR">KIRŞEHİR</option>
-<option value="KOCAELİ">KOCAELİ</option>
-<option value="KONYA">KONYA</option>
-<option value="KÜTAHYA">KÜTAHYA</option>
-  <option value="MERSİN">MERSİN</option>    
-<option value="MALATYA">MALATYA</option>
-<option value="MARDİN">MARDİN</option>
-<option value="MANİSA">MANİSA</option>
-<option value="MUĞLA">MUĞLA</option>
-<option value="MUŞ">MUŞ</option>
-<option value="NİĞDE">NİĞDE</option>
-<option value="NEVŞEHİR">NEVŞEHİR</option>
-<option value="ORDU">ORDU</option>
-<option value="OSMANİYE">OSMANİYE</option>
-<option value="RİZE">RİZE</option>
-<option value="SAKARYA">SAKARYA</option>
-<option value="SAMSUN">SAMSUN</option>
-<option value="SİİRT">SİİRT</option>
-<option value="SİNOP">SİNOP</option>
-<option value="SİVAS">SİVAS</option>
-<option value="ŞANLIURFA">ŞANLIURFA</option>
-<option value="ŞIRNAK">ŞIRNAK</option>
-<option value="TEKİRDAĞ">TEKİRDAĞ</option>
-<option value="TRABZON">TRABZON</option>
-<option value="TUNCELİ">TUNCELİ</option>
-<option value="UŞAK">UŞAK</option>
-<option value="VAN">VAN</option>
-<option value="YALOVA">YALOVA</option>
-<option value="YOZGAT">YOZGAT</option>
-<option value="ZONGULDAK">ZONGULDAK</option>
+      <option value="ADANA">ADANA</option>
+      <option value="ADIYAMAN">ADIYAMAN</option>
+      <option value="AFYONKARAHİSAR">AFYONKARAHİSAR</option>
+      <option value="AĞRI">AĞRI</option>
+      <option value="AKSARAY">AKSARAY</option>
+      <option value="AMASYA">AMASYA</option>
+      <option value="ANKARA">ANKARA</option>
+      <option value="ANTALYA">ANTALYA</option>
+      <option value="ARDAHAN">ARDAHAN</option>
+      <option value="ARTVİN">ARTVİN</option>
+      <option value="AYDIN">AYDIN</option>
+      <option value="BALIKESİR">BALIKESİR</option>
+      <option value="BARTIN">BARTIN</option>
+      <option value="BATMAN">BATMAN</option>
+      <option value="BAYBURT">BAYBURT</option>
+      <option value="BİLECİK">BİLECİK</option>
+      <option value="BİNGÖL">BİNGÖL</option>
+      <option value="BİTLİS">BİTLİS</option>
+      <option value="BOLU">BOLU</option>
+      <option value="BURDUR">BURDUR</option>
+      <option value="BURSA">BURSA</option>
+      <option value="ÇANAKKALE">ÇANAKKALE</option>
+      <option value="ÇANKIRI">ÇANKIRI</option>
+      <option value="ÇORUM">ÇORUM</option>
+      <option value="DENİZLİ">DENİZLİ</option>
+      <option value="DİYARBAKIR">DİYARBAKIR</option>
+      <option value="DÜZCE">DÜZCE</option>
+      <option value="EDİRNE">EDİRNE</option>
+      <option value="ELAZIĞ">ELAZIĞ</option>
+      <option value="ERZİNCAN">ERZİNCAN</option>
+      <option value="ERZURUM">ERZURUM</option>
+      <option value="ESKİŞEHİR">ESKİŞEHİR</option>
+      <option value="GAZİANTEP">GAZİANTEP</option>
+      <option value="GİRESUN">GİRESUN</option>
+      <option value="GÜMÜŞHANE">GÜMÜŞHANE</option>
+      <option value="HAKKARİ">HAKKARİ</option>
+      <option value="HATAY">HATAY</option>
+      <option value="IĞDIR">IĞDIR</option>
+      <option value="ISPARTA">ISPARTA</option>
+      <option value="İSTANBUL">İSTANBUL</option>
+      <option value="İZMİR">İZMİR</option>
+      <option value="KAHRAMANMARAŞ">KAHRAMANMARAŞ</option>
+      <option value="KARABÜK">KARABÜK</option>
+      <option value="KARAMAN">KARAMAN</option>
+      <option value="KARS">KARS</option>
+      <option value="KASTAMONU">KASTAMONU</option>
+      <option value="KAYSERİ">KAYSERİ</option>
+      <option value="KİLİS">KİLİS</option>
+      <option value="KIRIKKALE">KIRIKKALE</option>
+      <option value="KIRKLARELİ">KIRKLARELİ</option>
+      <option value="KIRŞEHİR">KIRŞEHİR</option>
+      <option value="KOCAELİ">KOCAELİ</option>
+      <option value="KONYA">KONYA</option>
+      <option value="KÜTAHYA">KÜTAHYA</option>
+      <option value="MALATYA">MALATYA</option>
+      <option value="MANİSA">MANİSA</option>
+      <option value="MARDİN">MARDİN</option>
+      <option value="MERSİN">MERSİN</option>
+      <option value="MUĞLA">MUĞLA</option>
+      <option value="MUŞ">MUŞ</option>
+      <option value="NEVŞEHİR">NEVŞEHİR</option>
+      <option value="NİĞDE">NİĞDE</option>
+      <option value="ORDU">ORDU</option>
+      <option value="OSMANİYE">OSMANİYE</option>
+      <option value="RİZE">RİZE</option>
+      <option value="SAKARYA">SAKARYA</option>
+      <option value="SAMSUN">SAMSUN</option>
+      <option value="SİİRT">SİİRT</option>
+      <option value="SİNOP">SİNOP</option>
+      <option value="SİVAS">SİVAS</option>
+      <option value="ŞANLIURFA">ŞANLIURFA</option>
+      <option value="ŞIRNAK">ŞIRNAK</option>
+      <option value="TEKİRDAĞ">TEKİRDAĞ</option>
+      <option value="TOKAT">TOKAT</option>
+      <option value="TRABZON">TRABZON</option>
+      <option value="TUNCELİ">TUNCELİ</option>
+      <option value="UŞAK">UŞAK</option>
+      <option value="VAN">VAN</option>
+      <option value="YALOVA">YALOVA</option>
+      <option value="YOZGAT">YOZGAT</option>
+      <option value="ZONGULDAK">ZONGULDAK</option>
     </select>
 
     <label for="layer-filter">Kategori Seç:</label>
@@ -373,28 +190,26 @@
       <h3>Rota Bilgileri</h3>
       <div id="route-details"></div>
       <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end;">
-        <button id="open-google-maps-route" style="padding:5px 10px;cursor:pointer;background:#4285F4;color:#fff;border:none;border-radius:4px;">Google Haritalar'da Aç</button>
-        <button id="close-route" style="padding:5px 10px;">Rota Panelini Kapat</button>
+        <button id="open-google-maps-route" style="padding:5px 10px;cursor:pointer;background:#4285F4;color:#fff;border:none;border-radius:4px;width:auto;">Google Haritalar'da Aç</button>
+        <button id="close-route" style="padding:5px 10px;width:auto;">Rota Panelini Kapat</button>
       </div>
     </div>
   </div>
 
   <div id="map" role="application" aria-label="Harita"></div>
-
   <div id="info-icon" title="Metni sesli oku" role="button" tabindex="0" aria-label="Metni sesli oku">İ</div>
 
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script>
-    const map = L.map('map', { preferCanvas: true }).setView([40.65, 29.27], 10);
+    const map = L.map('map').setView([40.65, 29.27], 10);
 
-   osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
     }).addTo(map);
 
-    // Kategori renkleri ve cluster sınıf isimleri
     const clusterColors = {
       PARK: 'marker-cluster-PARK',
       BEACH: 'marker-cluster-BEACH',
@@ -402,7 +217,6 @@
       HOTEL: 'marker-cluster-HOTEL'
     };
 
-    // Marker cluster grupları kategoriye göre, renkli ikonlu
     function createClusterGroup(category) {
       return L.markerClusterGroup({
         iconCreateFunction: function(cluster) {
@@ -425,7 +239,9 @@
     const historicalMarkers = [];
     const hotelsMarkers = [];
 
-    // *** KONUM VERİLERİNİZİ BURAYA YERLEŞTİRİN ***
+
+
+ // *** KONUM VERİLERİNİZİ BURAYA YERLEŞTİRİN ***
    const parks = [
       { coords: [40.973822553266200, 28.783344683967600], city: "İSTANBUL", name: "FLORYA ATATÜRK DENİZ KÖŞKÜ" },
 { coords: [41.110609287791400, 29.204447267036800], city: "İSTANBUL", name: "POLONEZKÖY TABİAT PARKI" },
@@ -6017,7 +5833,7 @@
 { coords: [38.418699, 27.1330088], city: "İZMİR", name: "Kemeraltı" },
 { coords: [39.120944, 27.1697941], city: "İZMİR", name: "Bergama Asklepion Örenyeri" },
 { coords: [38.6382509, 26.512738], city: "İZMİR", name: "Karaburun" },
-{ coords: [38.124651146799636, 27.32588739675797], city: "İZMİR", name: "Metropolis Örenyeri" },, 
+{ coords: [38.124651146799636, 27.32588739675797], city: "İZMİR", name: "Metropolis Örenyeri" },
 { coords: [38.423734, 27.142826], city: "İZMİR", name: "Ayasuluk Tepesi ve St Jean Anıtı Ören Yeri" },
 { coords: [38.1795777, 26.7832733], city: "İZMİR", name: "Teos Antik Kenti" },
 { coords: [38.0843515, 28.0551569], city: "İZMİR", name: "Kılcızade Mehmet Ağa Camii" },
@@ -7582,12 +7398,11 @@
 
     ];
 
+
     function createColoredIcon(color) {
       return L.divIcon({
         className: 'custom-div-icon',
-        html: `<svg width="24" height="24" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" >
-          <circle cx="12" cy="12" r="8" />
-        </svg>`,
+        html: `<svg width="24" height="24" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /></svg>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12],
         popupAnchor: [0, -12]
@@ -7612,37 +7427,23 @@
     }
 
     function addMarkers() {
-      parks.forEach(p => {
-        const marker = L.marker(p.coords, { icon: icons.PARK })
-          .bindPopup(createPopupContent(p.name, p.city, p.coords[0], p.coords[1]));
-        marker.city = p.city;
-        marker.type = "PARK";
-        greenSpacesMarkers.push(marker);
-        greenSpacesCluster.addLayer(marker);
-      });
-      beaches.forEach(b => {
-        const marker = L.marker(b.coords, { icon: icons.BEACH })
-          .bindPopup(createPopupContent(b.name, b.city, b.coords[0], b.coords[1]));
-        marker.city = b.city;
-        marker.type = "BEACH";
-        beachesMarkers.push(marker);
-        beachesCluster.addLayer(marker);
-      });
-      sites.forEach(s => {
-        const marker = L.marker(s.coords, { icon: icons.SITE })
-          .bindPopup(createPopupContent(s.name, s.city, s.coords[0], s.coords[1]));
-        marker.city = s.city;
-        marker.type = "SITE";
-        historicalMarkers.push(marker);
-        historicalSitesCluster.addLayer(marker);
-      });
-      hotels.forEach(h => {
-        const marker = L.marker(h.coords, { icon: icons.HOTEL })
-          .bindPopup(createPopupContent(h.name, h.city, h.coords[0], h.coords[1]));
-        marker.city = h.city;
-        marker.type = "HOTEL";
-        hotelsMarkers.push(marker);
-        hotelsCluster.addLayer(marker);
+      const sets = [
+        { data: parks,   type: "PARK",  icon: icons.PARK,  arr: greenSpacesMarkers, cluster: greenSpacesCluster },
+        { data: beaches, type: "BEACH", icon: icons.BEACH, arr: beachesMarkers,     cluster: beachesCluster },
+        { data: sites,   type: "SITE",  icon: icons.SITE,  arr: historicalMarkers,  cluster: historicalSitesCluster },
+        { data: hotels,  type: "HOTEL", icon: icons.HOTEL, arr: hotelsMarkers,      cluster: hotelsCluster }
+      ];
+      sets.forEach(s => {
+        s.data.forEach(p => {
+          if (!p || !p.coords) return;
+          const marker = L.marker(p.coords, { icon: s.icon })
+            .bindPopup(createPopupContent(p.name, p.city, p.coords[0], p.coords[1]));
+          marker.city = p.city;
+          marker.type = s.type;
+          marker.placeName = p.name;
+          s.arr.push(marker);
+          s.cluster.addLayer(marker);
+        });
       });
     }
     addMarkers();
@@ -7651,21 +7452,18 @@
 
     function showLabels() {
       closeLabels();
-      const topLeft = map.containerPointToLatLng([0, 0]);
-      const bottomRight = map.containerPointToLatLng([window.innerWidth, window.innerHeight]);
-      const screenBounds = L.latLngBounds(topLeft, bottomRight);
-
+      const bounds = map.getBounds();
       [...greenSpacesMarkers, ...beachesMarkers, ...historicalMarkers, ...hotelsMarkers].forEach(marker => {
-        if (screenBounds.contains(marker.getLatLng())) {
-          const contentMatch = marker.getPopup().getContent().match(/<strong>(.*?)<\/strong>/);
-          const labelText = contentMatch ? contentMatch[1] : "";
+        const visible = [greenSpacesCluster, beachesCluster, historicalSitesCluster, hotelsCluster]
+          .some(c => c.hasLayer(marker));
+        if (visible && bounds.contains(marker.getLatLng())) {
           const tooltip = L.tooltip({
             permanent: true,
             direction: 'top',
             className: 'location-label',
             offset: [0, -10]
           })
-          .setContent(labelText)
+          .setContent(marker.placeName)
           .setLatLng(marker.getLatLng())
           .addTo(map);
           openTooltips.push(tooltip);
@@ -7679,15 +7477,10 @@
     }
 
     function updateLabels() {
-      if (map.getZoom() >= 13) {
-        showLabels();
-      } else {
-        closeLabels();
-      }
+      if (map.getZoom() >= 13) showLabels(); else closeLabels();
     }
     map.on('zoomend', updateLabels);
     map.on('moveend', updateLabels);
-    closeLabels();
 
     function applyFilters() {
       const selectedCity = document.getElementById("city-filter").value;
@@ -7698,13 +7491,14 @@
       historicalSitesCluster.clearLayers();
       hotelsCluster.clearLayers();
 
+      const visible = [];
       function filterAndAdd(markersArray, clusterGroup) {
         markersArray.forEach(marker => {
           const cityMatch = (selectedCity === "ALL" || marker.city === selectedCity);
           const typeMatch = (selectedType === "ALL" || marker.type === selectedType);
-
           if (cityMatch && typeMatch) {
             clusterGroup.addLayer(marker);
+            visible.push(marker);
           }
         });
       }
@@ -7714,164 +7508,17 @@
       filterAndAdd(historicalMarkers, historicalSitesCluster);
       filterAndAdd(hotelsMarkers, hotelsCluster);
 
-      const allVisibleMarkers = [
-        ...greenSpacesMarkers.filter(m => greenSpacesCluster.hasLayer(m)),
-        ...beachesMarkers.filter(m => beachesCluster.hasLayer(m)),
-        ...historicalMarkers.filter(m => historicalSitesCluster.hasLayer(m)),
-        ...hotelsMarkers.filter(m => hotelsCluster.hasLayer(m))
-      ];
-
-      if (allVisibleMarkers.length > 0) {
-        const group = L.featureGroup(allVisibleMarkers);
-        map.fitBounds(group.getBounds(), { padding: [5, 5] });
+      if (visible.length > 0 && selectedCity !== "ALL") {
+        map.fitBounds(L.featureGroup(visible).getBounds(), { padding: [5, 5] });
       }
+      updateLabels();
     }
 
+    // Wikipedia bağlantısı il adından otomatik üretilir (ör. "İSTANBUL" -> "İstanbul")
     function showCityInfo(city) {
-      const cityLinks = {
-        "İSTANBUL": "https://tr.wikipedia.org/wiki/%C4%B0stanbul",
-        "EDİRNE": "https://tr.wikipedia.org/wiki/Edirne",
-        "KIRKLARELİ": "https://tr.wikipedia.org/wiki/K%C4%B1rklareli",
-        "TEKİRDAĞ": "https://tr.wikipedia.org/wiki/Tekirda%C4%9F",
-        "ÇANAKKALE": "https://tr.wikipedia.org/wiki/%C3%87anakkale",
-        "BALIKESİR": "https://tr.wikipedia.org/wiki/Bal%C4%B1kesir",
-        "BURSA": "https://tr.wikipedia.org/wiki/Bursa",
-        "YALOVA": "https://tr.wikipedia.org/wiki/Yalova",
-        "KOCAELİ": "https://tr.wikipedia.org/wiki/Kocaeli",
-        "SAKARYA": "https://tr.wikipedia.org/wiki/Sakarya",
-        "BİLECİK": "https://tr.wikipedia.org/wiki/Bilecik",
-        "BOLU":"https://en.wikipedia.org/wiki/Bolu?ysclid=mezhkwjhj0925020371",
-        "DÜZCE":"https://en.wikipedia.org/wiki/D%C3%BCzce",
-        "ZONGULDAK":"https://tr.wikipedia.org/wiki/Zonguldak",
-        "KARABÜK":"https://tr.wikipedia.org/wiki/Karab%C3%BCk",
-        "BARTIN":"https://tr.wikipedia.org/wiki/Bart%C4%B1n",
-        "KASTAMONU":"https://tr.wikipedia.org/wiki/Kastamonu_(il)",
-        "ÇANKIRI":"https://tr.wikipedia.org/wiki/%C3%87ank%C4%B1r%C4%B1_(il)",
-        "ÇORUM":"https://tr.wikipedia.org/wiki/%C3%87orum_(il)",
-        "AMASYA":"https://tr.wikipedia.org/wiki/Amasya",
-        "TOKAT":"https://tr.wikipedia.org/wiki/Tokat_(il)", 
-        "SAMSUN":"https://tr.wikipedia.org/wiki/Samsun",
-        "SİNOP":"https://tr.wikipedia.org/wiki/Sinop",
-        
-        
-         "ORDU": "https://tr.wikipedia.org/wiki/Ordu_(il)",
-  "GİRESUN": "https://tr.wikipedia.org/wiki/Giresun",
-  "TRABZON": "https://tr.wikipedia.org/wiki/Trabzon",
-  "RİZE": "https://tr.wikipedia.org/wiki/Rize",
-  "ARTVİN": "https://tr.wikipedia.org/wiki/Artvin",
-  "ARDAHAN": "https://tr.wikipedia.org/wiki/Ardahan",
-  "KARS": "https://tr.wikipedia.org/wiki/Kars",
-  "AĞRI": "https://tr.wikipedia.org/wiki/Ağrı",
-  "ERZURUM": "https://tr.wikipedia.org/wiki/Erzurum",
-  "ERZİNCAN": "https://tr.wikipedia.org/wiki/Erzincan",
-  "SİVAS": "https://tr.wikipedia.org/wiki/Sivas",
-  "YOZGAT": "https://tr.wikipedia.org/wiki/Yozgat",
-  "KIRIKKALE": "https://tr.wikipedia.org/wiki/Kırıkkale",
-  "ANKARA": "https://tr.wikipedia.org/wiki/Ankara",
-  "ESKİŞEHİR": "https://tr.wikipedia.org/wiki/Eskişehir",
-  "KÜTAHYA": "https://tr.wikipedia.org/wiki/Kütahya",
-  "MANİSA": "https://tr.wikipedia.org/wiki/Manisa",
-  "İZMİR": "https://tr.wikipedia.org/wiki/İzmir",
-        
-   "AYDIN": "https://tr.wikipedia.org/wiki/Aydın",
-  "MUĞLA": "https://tr.wikipedia.org/wiki/Muğla",
-  "ANTALYA": "https://tr.wikipedia.org/wiki/Antalya",
-  "BURDUR": "https://tr.wikipedia.org/wiki/Burdur",
-  "DENİZLİ": "https://tr.wikipedia.org/wiki/Denizli",
-  "UŞAK": "https://tr.wikipedia.org/wiki/Uşak",
-  "AFYONKARAHİSAR": "https://tr.wikipedia.org/wiki/Afyonkarahisar",
-  "ISPARTA": "https://tr.wikipedia.org/wiki/Isparta",
-  "KONYA": "https://tr.wikipedia.org/wiki/Konya",
-  "KARAMAN": "https://tr.wikipedia.org/wiki/Karaman",
-  "AKSARAY": "https://tr.wikipedia.org/wiki/Aksaray",
-  "KIRŞEHİR": "https://tr.wikipedia.org/wiki/Kırşehir",
-  "NİĞDE": "https://tr.wikipedia.org/wiki/Niğde",
-  "NEVŞEHİR": "https://tr.wikipedia.org/wiki/Nevşehir",
-  "ADANA": "https://tr.wikipedia.org/wiki/Adana",
-  "KAYSERİ": "https://tr.wikipedia.org/wiki/Kayseri",
-  "KAHRAMANMARAŞ": "https://tr.wikipedia.org/wiki/Kahramanmaraş",
-  "OSMANİYE": "https://tr.wikipedia.org/wiki/Osmaniye",
-  "HATAY": "https://tr.wikipedia.org/wiki/Hatay",
-  "KİLİS": "https://tr.wikipedia.org/wiki/Kilis",
-  "GAZİANTEP": "https://tr.wikipedia.org/wiki/Gaziantep",
-    "ŞANLIURFA": "https://tr.wikipedia.org/wiki/Şanlıurfa",
-  "ADIYAMAN": "https://tr.wikipedia.org/wiki/Adıyaman",
-  "MALATYA": "https://tr.wikipedia.org/wiki/Malatya",
-  "TUNCELİ": "https://tr.wikipedia.org/wiki/Tunceli",
-  "ELAZIĞ": "https://tr.wikipedia.org/wiki/Elazığ",
-  "DİYARBAKIR": "https://tr.wikipedia.org/wiki/Diyarbakır",
-  "MARDİN": "https://tr.wikipedia.org/wiki/Mardin",
-  "BİNGÖL": "https://tr.wikipedia.org/wiki/Bingöl",
-  "MUŞ": "https://tr.wikipedia.org/wiki/Muş",
-  "BATMAN": "https://tr.wikipedia.org/wiki/Batman",
-  "SİİRT": "https://tr.wikipedia.org/wiki/Siirt",
-  "ŞIRNAK": "https://tr.wikipedia.org/wiki/Şırnak",
-  "HAKKARİ": "https://tr.wikipedia.org/wiki/Hakkâri",
-  "VAN": "https://tr.wikipedia.org/wiki/Van",
-  "BİTLİS": "https://tr.wikipedia.org/wiki/Bitlis",
-  "IĞDIR": "https://tr.wikipedia.org/wiki/Iğdır",
-        
-    "Trabzon": "https://tr.wikipedia.org/wiki/Trabzon",
-  "Ordu": "https://tr.wikipedia.org/wiki/Ordu",
-  "Rize": "https://tr.wikipedia.org/wiki/Rize",
-  "Artvin": "https://tr.wikipedia.org/wiki/Artvin",
-  "Sivas": "https://tr.wikipedia.org/wiki/Sivas",
-  "Erzincan": "https://tr.wikipedia.org/wiki/Erzincan",
-  "Erzurum": "https://tr.wikipedia.org/wiki/Erzurum",
-  "Kars": "https://tr.wikipedia.org/wiki/Kars",
-  "Ardahan": "https://tr.wikipedia.org/wiki/Ardahan",
-  "Iğdır": "https://tr.wikipedia.org/wiki/Iğdır",
-  "Ağrı": "https://tr.wikipedia.org/wiki/Ağrı",
-  "Muş": "https://tr.wikipedia.org/wiki/Muş",
-  "Bingöl": "https://tr.wikipedia.org/wiki/Bingöl",
-  "Tunceli": "https://tr.wikipedia.org/wiki/Tunceli",
-  "Elazığ": "https://tr.wikipedia.org/wiki/Elazığ",
-  "Malatya": "https://tr.wikipedia.org/wiki/Malatya",
-  "Kahramanmaraş": "https://tr.wikipedia.org/wiki/Kahramanmaraş",
-  "Kayseri": "https://tr.wikipedia.org/wiki/Kayseri",
-  "Yozgat": "https://tr.wikipedia.org/wiki/Yozgat",
-  "Kırıkkale": "https://tr.wikipedia.org/wiki/Kırıkkale",
-  "Ankara": "https://tr.wikipedia.org/wiki/Ankara",
-  "Eskişehir": "https://tr.wikipedia.org/wiki/Eskişehir",
-  "Kütahya": "https://tr.wikipedia.org/wiki/Kütahya",
-  "Manisa": "https://tr.wikipedia.org/wiki/Manisa",
-  "İzmir": "https://tr.wikipedia.org/wiki/İzmir",
-  "Aydın": "https://tr.wikipedia.org/wiki/Aydın",
-  "Denizli": "https://tr.wikipedia.org/wiki/Denizli",
-  "Uşak": "https://tr.wikipedia.org/wiki/Uşak",
-  "Afyonkarahisar": "https://tr.wikipedia.org/wiki/Afyonkarahisar",
-  "Konya": "https://tr.wikipedia.org/wiki/Konya",
-  "Kırşehir": "https://tr.wikipedia.org/wiki/Kırşehir",
-  "Nevşehir": "https://tr.wikipedia.org/wiki/Nevşehir",
-  "Aksaray": "https://tr.wikipedia.org/wiki/Aksaray",
-  "Niğde": "https://tr.wikipedia.org/wiki/Niğde",
-  "Adana": "https://tr.wikipedia.org/wiki/Adana",
-  "Muğla": "https://tr.wikipedia.org/wiki/Muğla",
-  "Burdur": "https://tr.wikipedia.org/wiki/Burdur",
-  "Antalya": "https://tr.wikipedia.org/wiki/Antalya",
-  "Isparta": "https://tr.wikipedia.org/wiki/Isparta",
-  "Karaman": "https://tr.wikipedia.org/wiki/Karaman",
-  "Mersin": "https://tr.wikipedia.org/wiki/Mersin",
-  "Hatay": "https://tr.wikipedia.org/wiki/Hatay",
-  "Gaziantep": "https://tr.wikipedia.org/wiki/Gaziantep",
-  "Kilis": "https://tr.wikipedia.org/wiki/Kilis",
-  "Adıyaman": "https://tr.wikipedia.org/wiki/Adıyaman",
-  "Şanlıurfa": "https://tr.wikipedia.org/wiki/Şanlıurfa",
-  "Diyarbakır": "https://tr.wikipedia.org/wiki/Diyarbakır",
-  "Mardin": "https://tr.wikipedia.org/wiki/Mardin",
-  "Batman": "https://tr.wikipedia.org/wiki/Batman",
-  "Siirt": "https://tr.wikipedia.org/wiki/Siirt",
-  "Şırnak": "https://tr.wikipedia.org/wiki/Şırnak",
-  "Bitlis": "https://tr.wikipedia.org/wiki/Bitlis",
-  "Van": "https://tr.wikipedia.org/wiki/Van",
-  "Hakkari": "https://tr.wikipedia.org/wiki/Hakkari",
-      };
-      const url = cityLinks[city];
-      if (url) {
-        window.open(url, '_blank');
-      } else {
-        alert(city + " için bilgi bulunamadı.");
-      }
+      const lower = city.toLocaleLowerCase('tr');
+      const title = lower.charAt(0).toLocaleUpperCase('tr') + lower.slice(1);
+      window.open("https://tr.wikipedia.org/wiki/" + encodeURIComponent(title), '_blank');
     }
 
     function openVideo(city) {
@@ -7886,20 +7533,15 @@
         "YALOVA": "https://drive.google.com/file/d/1AYCUxjxQKJ7xHtTheuW8ota1z9z5KwXN/view",
         "KOCAELİ": "https://drive.google.com/file/d/1Ppe3aX2QtVoFoQphY7Mwt-JgZdb1HCEI/view",
         "SAKARYA": "https://drive.google.com/file/d/15ZXrVocySOJeE_Zxpz9WEhH9FRRVtGEX/view",
-        "BİLECİK": "https://drive.google.com/file/d/17kbnbQjWPHtqErny7QF7sHaWARAYu-qV/view?usp=sharing",
-        
+        "BİLECİK": "https://drive.google.com/file/d/17kbnbQjWPHtqErny7QF7sHaWARAYu-qV/view?usp=sharing"
       };
       const videoUrl = videoLinks[city];
-      if (videoUrl) {
-        window.open(videoUrl, '_blank');
-      } else {
-        alert(city + " için video bulunamadı.");
-      }
+      if (videoUrl) window.open(videoUrl, '_blank');
+      else alert(city + " için video bulunamadı.");
     }
 
     function openGoogleMaps(lat, lng) {
-      const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-      window.open(url, "_blank");
+      window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, "_blank");
     }
 
     let userLocationMarker = null;
@@ -7909,21 +7551,14 @@
 
     function drawRoute(destLat, destLng) {
       let startLatLng = null;
-
-      if (markedLocationMarker) {
-        startLatLng = markedLocationMarker.getLatLng();
-      } else if (userLocationMarker) {
-        startLatLng = userLocationMarker.getLatLng();
-      }
+      if (markedLocationMarker) startLatLng = markedLocationMarker.getLatLng();
+      else if (userLocationMarker) startLatLng = userLocationMarker.getLatLng();
 
       if (!startLatLng) {
         alert("Önce konumunuzu işaretleyin veya anlık konumunuzu gösterin.");
         return;
       }
-
-      if (routingControl) {
-        routingControl.remove();
-      }
+      if (routingControl) routingControl.remove();
 
       routingControl = L.Routing.control({
         waypoints: [
@@ -7933,7 +7568,7 @@
         routeWhileDragging: true
       }).addTo(map);
 
-      routeTargetCoords = {lat: destLat, lng: destLng};
+      routeTargetCoords = { lat: destLat, lng: destLng };
       openRoutePanel();
     }
 
@@ -7964,26 +7599,16 @@
 
     const hamburgerLeft = document.getElementById("hamburger-left");
     const filterPanel = document.getElementById("filter-panel");
-    hamburgerLeft.addEventListener("click", () => {
-      togglePanel(filterPanel, hamburgerLeft);
-    });
+    hamburgerLeft.addEventListener("click", () => togglePanel(filterPanel, hamburgerLeft));
     hamburgerLeft.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        togglePanel(filterPanel, hamburgerLeft);
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePanel(filterPanel, hamburgerLeft); }
     });
 
     const hamburgerRight = document.getElementById("hamburger-right");
     const locationPanel = document.getElementById("location-panel");
-    hamburgerRight.addEventListener("click", () => {
-      togglePanel(locationPanel, hamburgerRight);
-    });
+    hamburgerRight.addEventListener("click", () => togglePanel(locationPanel, hamburgerRight));
     hamburgerRight.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        togglePanel(locationPanel, hamburgerRight);
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePanel(locationPanel, hamburgerRight); }
     });
 
     function togglePanel(panel, button) {
@@ -7994,8 +7619,8 @@
     }
 
     function adjustMapBounds() {
-      let topOffset = filterPanel.classList.contains("open") ? 140 : 0;
-      let bottomOffset = locationPanel.classList.contains("open") ? 320 : 0;
+      const topOffset = filterPanel.classList.contains("open") ? 140 : 0;
+      const bottomOffset = locationPanel.classList.contains("open") ? 320 : 0;
       map.getContainer().style.top = topOffset + "px";
       map.getContainer().style.bottom = bottomOffset + "px";
       map.invalidateSize();
@@ -8012,24 +7637,24 @@
     document.getElementById("layer-filter").addEventListener("change", applyFilters);
 
     document.getElementById("info-icon").addEventListener("click", () => {
-      const text = "Hoş geldiniz. Marmara bölgesinde bulunan on bir ilin turistik yerlerini sizin için bir araya getirdik. Üst panelden il ve kategori seçimi yapabilir, alt panelden konumunuzu gösterip en yakın turistik yerleri görebilirsiniz.";
+      const text = "Hoş geldiniz. Türkiye'nin turistik yerlerini sizin için bir araya getirdik. Üst panelden il ve kategori seçimi yapabilir, alt panelden konumunuzu gösterip en yakın turistik yerleri görebilirsiniz.";
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "tr-TR";
       speechSynthesis.speak(utterance);
     });
 
     const placesList = document.getElementById("places-list");
+
     function haversineDistance(lat1, lon1, lat2, lon2) {
-      function toRad(x) { return x * Math.PI / 180; }
+      const toRad = x => x * Math.PI / 180;
       const R = 6371;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-                Math.sin(dLon/2) * Math.sin(dLon/2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
+
     function listNearestPlaces() {
       if (markedLocationMarker) {
         const pos = markedLocationMarker.getLatLng();
@@ -8041,52 +7666,47 @@
         placesList.innerHTML = "<p>Önce konumunuzu gösterin veya işaretleyin.</p>";
       }
     }
-  function listNearestPlacesFromCoords(lat, lng) {
-  const selectedCity = document.getElementById("city-filter").value;
-  if (!selectedCity || selectedCity === "ALL") {
-    placesList.innerHTML = "<p>Lütfen bir il seçiniz.</p>";
-    return;
-  }
 
-  const allPlaces = [...parks, ...beaches, ...sites, ...hotels].filter(p => p && p.city);
+    function listNearestPlacesFromCoords(lat, lng) {
+      const selectedCity = document.getElementById("city-filter").value;
+      if (!selectedCity || selectedCity === "ALL") {
+        placesList.innerHTML = "<p>Lütfen bir il seçiniz.</p>";
+        return;
+      }
 
-  // Sadece seçilen ilin yerlerini al
-  const filteredPlaces = allPlaces.filter(p => p.city === selectedCity);
+      const allPlaces = [...parks, ...beaches, ...sites, ...hotels].filter(p => p && p.city && p.coords);
+      const filteredPlaces = allPlaces.filter(p => p.city === selectedCity);
 
-  if (filteredPlaces.length === 0) {
-    placesList.innerHTML = "<p>Seçilen ilde gösterilecek yer bulunamadı.</p>";
-    return;
-  }
+      if (filteredPlaces.length === 0) {
+        placesList.innerHTML = "<p>Seçilen ilde gösterilecek yer bulunamadı.</p>";
+        return;
+      }
 
-  const placesWithDist = filteredPlaces.map(p => {
-    const dist = haversineDistance(lat, lng, p.coords[0], p.coords[1]);
-    return {...p, distance: dist};
-  });
+      const nearest = filteredPlaces
+        .map(p => ({ ...p, distance: haversineDistance(lat, lng, p.coords[0], p.coords[1]) }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 10);
 
-  placesWithDist.sort((a,b) => a.distance - b.distance);
-
-  const nearest = placesWithDist.slice(0, 10);
-  placesList.innerHTML = "";
-
-  nearest.forEach(place => {
-    const div = document.createElement("div");
-    div.className = "place-item";
-    div.innerHTML = `
-      <div class="place-name">${place.name}</div>
-      <div class="distance">${place.distance.toFixed(2)} km</div>
-      <button class="route-button" aria-label="${place.name} için rota oluştur">Rota</button>
-      <button class="google-maps-button" aria-label="${place.name} Google Haritalar'da aç">G. Haritalar</button>
-    `;
-    div.querySelector(".route-button").addEventListener("click", () => {
-      drawRoute(place.coords[0], place.coords[1]);
-      openRoutePanel();
-    });
-    div.querySelector(".google-maps-button").addEventListener("click", () => {
-      openGoogleMaps(place.coords[0], place.coords[1]);
-    });
-    placesList.appendChild(div);
-  });
-}
+      placesList.innerHTML = "";
+      nearest.forEach(place => {
+        const div = document.createElement("div");
+        div.className = "place-item";
+        div.innerHTML = `
+          <div class="place-name"></div>
+          <div class="distance">${place.distance.toFixed(2)} km</div>
+          <button class="route-button">Rota</button>
+          <button class="google-maps-button">G. Haritalar</button>
+        `;
+        div.querySelector(".place-name").textContent = place.name;
+        div.querySelector(".route-button").addEventListener("click", () => {
+          drawRoute(place.coords[0], place.coords[1]);
+        });
+        div.querySelector(".google-maps-button").addEventListener("click", () => {
+          openGoogleMaps(place.coords[0], place.coords[1]);
+        });
+        placesList.appendChild(div);
+      });
+    }
 
     const routePanel = document.getElementById("route-panel");
     const closeRouteBtn = document.getElementById("close-route");
@@ -8106,10 +7726,7 @@
     });
 
     openGoogleMapsRouteBtn.addEventListener("click", () => {
-      if (!routeTargetCoords) {
-        alert("Önce rota oluşturun.");
-        return;
-      }
+      if (!routeTargetCoords) { alert("Önce rota oluşturun."); return; }
       let origin;
       if (markedLocationMarker) {
         const pos = markedLocationMarker.getLatLng();
@@ -8122,8 +7739,7 @@
         return;
       }
       const destination = `${routeTargetCoords.lat},${routeTargetCoords.lng}`;
-      const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
-      window.open(url, "_blank");
+      window.open(`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`, "_blank");
     });
 
     let markMode = false;
@@ -8140,25 +7756,15 @@
 
     map.on('click', function(e) {
       if (!markMode) return;
-
-      if (markedLocationMarker) {
-        map.removeLayer(markedLocationMarker);
-      }
+      if (markedLocationMarker) map.removeLayer(markedLocationMarker);
       markedLocationMarker = L.marker(e.latlng).addTo(map).bindPopup("İşaretlenen Konum").openPopup();
-
       listNearestPlacesFromCoords(e.latlng.lat, e.latlng.lng);
-
       markMode = false;
       map.getContainer().style.cursor = '';
     });
 
-    // İlk filtre ve harita ayarı
     applyFilters();
     adjustMapBounds();
   </script>
-</body>
-</html>
-<!-- partial -->
-  
 </body>
 </html>
